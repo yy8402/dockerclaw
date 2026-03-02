@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export HOME=/home/claw
+export OPENCLAW_GATEWAY_HOST=127.0.0.1
+export OPENCLAW_GATEWAY_PORT=${OPENCLAW_GATEWAY_PORT:-18789}
+
+# Provider credentials and model selection from env.
+# OPENCLAW_* aliases are mapped to common provider-native env names.
+[[ -n "${OPENCLAW_OPENAI_API_KEY:-}" ]] && export OPENAI_API_KEY="${OPENCLAW_OPENAI_API_KEY}"
+[[ -n "${OPENCLAW_ANTHROPIC_API_KEY:-}" ]] && export ANTHROPIC_API_KEY="${OPENCLAW_ANTHROPIC_API_KEY}"
+[[ -n "${OPENCLAW_GOOGLE_API_KEY:-}" ]] && export GOOGLE_API_KEY="${OPENCLAW_GOOGLE_API_KEY}"
+[[ -n "${OPENCLAW_OPENROUTER_API_KEY:-}" ]] && export OPENROUTER_API_KEY="${OPENCLAW_OPENROUTER_API_KEY}"
+[[ -n "${OPENCLAW_MISTRAL_API_KEY:-}" ]] && export MISTRAL_API_KEY="${OPENCLAW_MISTRAL_API_KEY}"
+[[ -n "${OPENCLAW_TOGETHER_API_KEY:-}" ]] && export TOGETHER_API_KEY="${OPENCLAW_TOGETHER_API_KEY}"
+[[ -n "${OPENCLAW_XAI_API_KEY:-}" ]] && export XAI_API_KEY="${OPENCLAW_XAI_API_KEY}"
+[[ -n "${OPENCLAW_GROQ_API_KEY:-}" ]] && export GROQ_API_KEY="${OPENCLAW_GROQ_API_KEY}"
+[[ -n "${OPENCLAW_HUGGINGFACE_API_KEY:-}" ]] && export HUGGINGFACE_API_KEY="${OPENCLAW_HUGGINGFACE_API_KEY}"
+[[ -n "${OPENCLAW_HUGGINGFACE_TOKEN:-}" ]] && export HUGGINGFACE_TOKEN="${OPENCLAW_HUGGINGFACE_TOKEN}"
+[[ -n "${OPENCLAW_MODEL:-}" ]] && export OPENCLAW_MODEL
+
+# Optional: persist default model for the claw profile.
+if [[ -n "${OPENCLAW_MODEL:-}" ]]; then
+  openclaw config set agents.defaults.model.primary "${OPENCLAW_MODEL}" >/dev/null 2>&1 || true
+fi
+
+# Start gateway if not already running in this SSH session namespace.
+if ! pgrep -f "[o]penclaw gateway" >/dev/null 2>&1; then
+  GATEWAY_AUTH_MODE="${OPENCLAW_GATEWAY_AUTH:-none}"
+  GATEWAY_ARGS=(gateway run --allow-unconfigured --bind loopback --port "${OPENCLAW_GATEWAY_PORT}" --auth "${GATEWAY_AUTH_MODE}")
+  [[ -n "${OPENCLAW_GATEWAY_TOKEN:-}" ]] && GATEWAY_ARGS+=(--token "${OPENCLAW_GATEWAY_TOKEN}")
+  [[ -n "${OPENCLAW_GATEWAY_PASSWORD:-}" ]] && GATEWAY_ARGS+=(--password "${OPENCLAW_GATEWAY_PASSWORD}")
+  nohup openclaw "${GATEWAY_ARGS[@]}" >/tmp/openclaw-gateway.log 2>&1 &
+  # Give gateway a moment to start.
+  for _ in $(seq 1 30); do
+    if nc -z 127.0.0.1 "${OPENCLAW_GATEWAY_PORT}" >/dev/null 2>&1; then
+      break
+    fi
+    sleep 0.2
+  done
+fi
+
+cd /workspace
+exec openclaw tui

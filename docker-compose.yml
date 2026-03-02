@@ -1,0 +1,35 @@
+services:
+  dockerclaw:
+    build: .
+    container_name: dockerclaw
+    ports:
+      - "2222:2222"
+    environment:
+      # Change this in production.
+      - SSH_PASSWORD=change-me-now
+      # Gateway auth mode for TUI sessions: none | token | password | trusted-proxy
+      - OPENCLAW_GATEWAY_AUTH=none
+      # If OPENCLAW_GATEWAY_AUTH=token/password, set one of these:
+      # - OPENCLAW_GATEWAY_TOKEN=replace-me
+      # - OPENCLAW_GATEWAY_PASSWORD=replace-me
+
+      # Provider auth via env (examples; keep only what you use)
+      - OPENCLAW_OPENAI_API_KEY=sk-xxxx      # or OPENAI_API_KEY
+      # - OPENCLAW_ANTHROPIC_API_KEY=sk-ant-...
+      # - OPENCLAW_OPENROUTER_API_KEY=sk-or-...
+      # - OPENCLAW_GOOGLE_API_KEY=AIza...
+      # - OPENCLAW_MISTRAL_API_KEY=...
+      # - OPENCLAW_TOGETHER_API_KEY=...
+      # - OPENCLAW_XAI_API_KEY=...
+      # - OPENCLAW_GROQ_API_KEY=...
+      # - OPENCLAW_HUGGINGFACE_TOKEN=hf_...
+
+      # Any official provider model ref works here: provider/model
+      - OPENCLAW_MODEL=openai/gpt-5.1-codex
+
+      # Optional: uncomment to use SSH key auth (recommended)
+      # - SSH_AUTHORIZED_KEY=ssh-ed25519 AAAA... your_key_comment
+    volumes:
+      - ./workspace:/workspace
+      - ./openclaw-home:/home/claw
+    restart: unless-stopped

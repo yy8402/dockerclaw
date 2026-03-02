@@ -1,0 +1,23 @@
+Port 2222
+ListenAddress 0.0.0.0
+Protocol 2
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKey /etc/ssh/ssh_host_ed25519_key
+PermitRootLogin no
+PasswordAuthentication yes
+PubkeyAuthentication yes
+KbdInteractiveAuthentication no
+ChallengeResponseAuthentication no
+UsePAM no
+X11Forwarding no
+AllowTcpForwarding no
+PermitTunnel no
+GatewayPorts no
+PermitUserEnvironment no
+ClientAliveInterval 120
+ClientAliveCountMax 2
+Subsystem sftp internal-sftp
+AllowUsers claw
+AuthorizedKeysFile .ssh/authorized_keys
+ForceCommand /usr/local/bin/openclaw-tui-shell
