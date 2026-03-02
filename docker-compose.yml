@@ -4,11 +4,15 @@ services:
     container_name: dockerclaw
     ports:
       - "2222:2222"
+      - "7681:7681" # Web TUI (ttyd)
+      - "8080:8080" # File manager (upload/download)
     environment:
       # Change this in production.
       - SSH_PASSWORD=change-me-now
       # Gateway auth mode for TUI sessions: none | token | password | trusted-proxy
       - OPENCLAW_GATEWAY_AUTH=none
+      # Enable web apps (ttyd + filebrowser)
+      - OPENCLAW_WEB_ENABLE=true
       # If OPENCLAW_GATEWAY_AUTH=token/password, set one of these:
       # - OPENCLAW_GATEWAY_TOKEN=replace-me
       # - OPENCLAW_GATEWAY_PASSWORD=replace-me

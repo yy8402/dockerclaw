@@ -1,12 +1,17 @@
 # dockerclaw
 
-Run OpenClaw inside Docker and expose the OpenClaw TUI over SSH on port **2222**.
+Run OpenClaw inside Docker and expose:
+- OpenClaw TUI over SSH on port **2222**
+- Web TUI (browser terminal) on port **7681**
+- Web file manager (upload/download) on port **8080**.
 
 ## What this does
 
 - Starts an SSH server in the container on port `2222`
 - Forces SSH logins for user `claw` directly into `openclaw tui`
 - Auto-starts an internal OpenClaw gateway bound to `127.0.0.1`
+- Starts `ttyd` on `7681` to present TUI directly in browser
+- Starts `filebrowser` on `8080` for upload/download in `/workspace`
 - Uses env-driven auth for both gateway and model providers
 - Passes provider API key(s) and optional model env vars into TUI sessions
 
@@ -31,7 +36,13 @@ Then connect:
 ssh claw@localhost -p 2222
 ```
 
-Default password is `claw` unless you set `SSH_PASSWORD`.
+Or open web apps:
+
+- Web TUI: `http://localhost:7681`
+- File manager (upload/download): `http://localhost:8080`
+
+Default SSH password is `claw` unless you set `SSH_PASSWORD`.
+Default filebrowser login is `claw / claw` unless overridden.
 
 ## Recommended auth (SSH key)
 
@@ -77,6 +88,14 @@ docker run -d \
   - `OPENCLAW_GATEWAY_AUTH` = `none` | `token` | `password` | `trusted-proxy`
   - `OPENCLAW_GATEWAY_TOKEN` (when auth=`token`)
   - `OPENCLAW_GATEWAY_PASSWORD` (when auth=`password`)
+
+- Web app env vars:
+  - `OPENCLAW_WEB_ENABLE` = `true|false` (default `true`)
+  - `OPENCLAW_WEB_TTYD_PORT` (default `7681`)
+  - `OPENCLAW_WEB_FILES_PORT` (default `8080`)
+  - `OPENCLAW_FILEBROWSER_USER` (default `claw`)
+  - `OPENCLAW_FILEBROWSER_PASSWORD` (default `claw`)
+  - `OPENCLAW_FILEBROWSER_NOAUTH=true` (optional, not recommended)
 
 - Provider auth env vars passed to the TUI session (examples):
   - `OPENCLAW_OPENAI_API_KEY` / `OPENAI_API_KEY`
